@@ -71,7 +71,7 @@ const personJsonLd = {
     config.social.linkedin,
     config.social.twitter,
     config.social.instagram,
-  ],
+  ].filter(Boolean),
 };
 
 export default function RootLayout({
@@ -90,12 +90,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="me" href={config.portfoliosHere} />
+        {config.portfoliosHere && <link rel="me" href={config.portfoliosHere} />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        {process.env.UMAMI_SITE_ID && (
+        {process.env.UMAMI_SITE_ID && UMAMI_SRC && (
           <Script
             defer
             src={UMAMI_SRC}

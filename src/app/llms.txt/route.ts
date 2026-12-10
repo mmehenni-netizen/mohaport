@@ -21,6 +21,13 @@ export function GET() {
     (post) => `- [${post.metadata.title}](${config.site}/blogs/${post.slug})`
   );
 
+  const socialLines = [
+    config.social.github ? `- GitHub: ${config.social.github}` : null,
+    config.social.linkedin ? `- LinkedIn: ${config.social.linkedin}` : null,
+    config.social.twitter ? `- X: ${config.social.twitter}` : null,
+    config.social.instagram ? `- Instagram: ${config.social.instagram}` : null,
+  ].filter((line): line is string => line !== null);
+
   const body = [
     `# ${config.author}`,
     "",
@@ -39,16 +46,12 @@ export function GET() {
     "",
     `- [Blog](${config.site}/blogs)`,
     ...posts,
-    `- [Resume](${config.site}/resume)`,
     "",
     "## Contact",
     "",
     `- Email: ${config.email.replace("@", "(at)")}`,
     `- Contact form: ${config.site}/#contact`,
-    `- GitHub: ${config.social.github}`,
-    `- LinkedIn: ${config.social.linkedin}`,
-    `- X: ${config.social.twitter}`,
-    `- Instagram: ${config.social.instagram}`,
+    ...socialLines,
     "",
   ].join("\n");
 

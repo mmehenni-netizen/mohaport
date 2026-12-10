@@ -46,8 +46,14 @@ const ScrollingPreview = ({
       const ratio = img.naturalHeight / img.naturalWidth;
       const displayedHeight = vp.clientWidth * ratio; // height at bg-size "100% auto"
       const overflow = displayedHeight - vp.clientHeight;
-      // Only pages meaningfully taller than the frame pan; the rest go "cover".
-      setScrollPx(overflow > vp.clientHeight * MIN_SCROLL_OVERFLOW ? overflow : 0);
+      // Only genuinely wide, multi-screen web captures pan; mobile portrait
+      // shots and standard screens render uncropped via `object-contain`.
+      const isTallPage = img.naturalWidth >= 800 && ratio > 1.8;
+      setScrollPx(
+        isTallPage && overflow > vp.clientHeight * MIN_SCROLL_OVERFLOW
+          ? overflow
+          : 0
+      );
     };
     img.onload = compute;
     img.src = src;
@@ -105,45 +111,56 @@ const ScrollingPreview = ({
         className="sp-shot"
         style={{
           position: "absolute",
-          left: 22,
-          right: 22,
-          top: 20,
+          left: 18,
+          right: 18,
+          top: 16,
           bottom: 0,
           overflow: "hidden",
           borderRadius: 10,
+          backgroundColor: "rgba(9, 13, 24, 0.72)",
           boxShadow:
             "0 24px 50px -12px rgba(8,20,55,0.55), 0 8px 18px -8px rgba(8,20,55,0.45)",
           border: "1px solid rgba(255,255,255,0.18)",
         }}
       >
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage: `url("${src}")`,
-            // Tall pages fill width and pan; normal images cover the frame.
-            backgroundSize: scrolls ? "100% auto" : "cover",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: scrolls ? "50% 0%" : "center",
-          }}
-          animate={
-            animate
-              ? {
-                  backgroundPosition: isHovered ? "50% 100%" : "50% 0%",
-                }
-              : { backgroundPosition: scrolls ? "50% 0%" : "center" }
-          }
-          transition={
-            animate
-              ? {
-                  duration: isHovered
-                    ? pan
-                    : Math.min(Math.max(pan * 0.35, 0.4), 0.75),
-                  ease: isHovered ? "linear" : [0.25, 1, 0.5, 1],
-                }
-              : { duration: 0 }
-          }
-        />
+        {scrolls ? (
+          <motion.div
+            style={{
+              position: "absolute",
+              inset: 0,
+              backgroundImage: `url("${src}")`,
+              backgroundSize: "100% auto",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "50% 0%",
+            }}
+            animate={
+              animate
+                ? {
+                    backgroundPosition: isHovered ? "50% 100%" : "50% 0%",
+                  }
+                : { backgroundPosition: "50% 0%" }
+            }
+            transition={
+              animate
+                ? {
+                    duration: isHovered
+                      ? pan
+                      : Math.min(Math.max(pan * 0.35, 0.4), 0.75),
+                    ease: isHovered ? "linear" : [0.25, 1, 0.5, 1],
+                  }
+                : { duration: 0 }
+            }
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center p-2 pb-14">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={alt}
+              className="h-full w-full object-contain"
+            />
+          </div>
+        )}
       </div>
     </div>
   );
